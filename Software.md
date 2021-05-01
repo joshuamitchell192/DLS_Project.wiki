@@ -40,17 +40,20 @@ Each instruction is stored within the queue as the string that was received from
 
 `S1 8`
 
+### <u>System Instructions</u>
+Most instructions are added to the queue, parsed and executed within the event loop but state instructions are executed prior to being added to the queue. This is because these function operate outside of the scope of the queue / event loop.
 
-### <u>Wait / System Instructions</u>
-Most instructions are added to the queue, parsed and executed within the event loop but some
+`M00` tells the microcontroller to load the forthcoming instructions within the program queue until it receives a `M03` instruction. The program queue will then load all it's instructions into the main queue.
+
+`M01` stops the current execution of the queue and waits to receive a `M02` instruction to resume execution. Stopping execution doesn't dequeue the current instruction. So as long as the current state of execution is saved, execution will resume where it had left off.
 
 
 ## Event Loop
 ---
-Our implementation of the event loop is just like any other event loop design pattern. At each loop iteration the queue is checked to see if it's empty.
+Our implementation of the event loop is just like any other event loop design pattern. At each loop iteration the queue is checked to see if it's empty. Each item is then parsed into the an instruction struct object by splitting the string into its constituent parts, delimited by spaces.
+The first word is set to the instruction field while the remainder are split into an array of parameters both using char arrays as the underlying type.
 
-
-### <u>Instruction Parsing</u>
+The instruction is then compared against a known set of strings and the parameters are casted as expected for the function call to execute the instruction. 
 
 
 ## Serial Communication
@@ -78,21 +81,27 @@ There are 3 state flags that are used to indicate to the GUI what to expect from
 All data sent over the serial connection is sent as 8 bits at a time due to the limitation of UART. Thus, each piece of data is serialized into an array of bytes where sample values are 16 bits, and floats like time and position are 32 bits. Once read by the GUI they're then reconstructed into their original data types. 
 
 ### <u>CRC Error Checking</u>
-To be able to detect transmission errors to ensure that data is sent accurately and reliable, a crc 16 bit error checking code is sent with all int and float data packets. The code is calculated on the array of bytes for each data type and sent as a short data type to the GUI. 
+To be able to detect transmission errors to ensure that data is sent accurately and reliable, a crc 16 bit error checking code is sent with all int and float data packets. The code is calculated on the array of bytes for each data type and sent as a short data type to the GUI.
+
 #### <u>Implementation</u>
 We use a table driven, software implementation of crc error checking with the [pycrc](https://pypi.org/project/pycrc/) python library. It's docs can be found [here](https://pycrc.org/).
 
 The default polynomial used is a 0x8005, which has reflect-in and reflect-out set to true so that the input message and checksum are reflected for the purpose of better algorithm efficiency. 
 
 
-## Motor Driver
----
-### Function of the motor driver
+# Motor Driver
 
-#### Calibration
 
+## State
+The motor driver class maintains the state of the stage, including; its current position, sample duration, stepsPerMM (calculated during calibration), motor step delay, total time elapsed (for scan between operations), step mode, and averaging interval. During execution and where relevant these state variables are updated and maintained so that execution can behave smoothly between operations
+
+### Calibration
+Calibration works by stepping to the limit switch connected to the B2 port. Once the switch to turn on, the direction is changed and every step back to the B1 port switch is counted. Based on the hardcoded length of the stage, this is used to calculate the number of steps per milimeter. This then allow us to make the unit conversion from milimeters on the GUI to the number of required steps to reach the desired position.
 #### Movement
+The stage has two ways of moving using the `G00` and `G01` instructions (see instructions). If ADC is turned on then the stage will use the scan between method of movement. This means that the stage will move by the step length variable's value   
+
 ### Offsets
+
 
 #### Sampling at position
 
@@ -103,4 +112,5 @@ The default polynomial used is a 0x8005, which has reflect-in and reflect-out se
 ## Limitations
 ---
 * Using a scan between configuration of both low sample duration and low step length between samples begins to reach the limits of how quickly the Qt GUI can keep up with the number of packets being received and processed. This is due to the pipeline of reading data from the buffer, completing crc remainder values, reconstructing it into it's respective data type and saving data to the sample data model. This results in the data visually falling behind from the microcontroller when plotting on the matplotlib canvas. This isn't a significant issue because data isn't lossed unless the distance for a scan between is long This is the point when the receive buffer is overun. The issue can be alleviated by increasing the buffer size with the pyserial set_buffer_size method.
-* 
+
+* In the best case scenario, if our baudrate is 115, 200 bps and the number of bits that's sent for each data packet is 180 bits, then we can expect that the maximum number of data packets that we sent per second is 640. 
