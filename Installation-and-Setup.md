@@ -1,6 +1,4 @@
-# Installation and Setup
-
-## Hardware Setup
+# Hardware Setup
 
 Throughout the development of the project, we used the texas instruments Tiva TM4C123GH6PM Microcontroller. Thus, these hardware setup instructions will only apply to this microcontroller.
 
@@ -26,7 +24,7 @@ Throughout the development of the project, we used the texas instruments Tiva TM
 * (A1, B1) and (A2, B2) connect to the separate bipolar stepper motor coils
 
 ---
-## GUI
+# Desktop Application GUI
 
 ### <u>Executable</u>
 1. Unzip the DLS.zip file into your preferred installation location
@@ -43,7 +41,38 @@ Throughout the development of the project, we used the texas instruments Tiva TM
    6. pycrc
 3. Run the program from the GUI folder with the command:
 <br/>```python app.py```
-  
+
+# Tiva Microcontroller Source Code
+
+This software was written for and tested on the Tiva C TM4C123GH6PM microcontroller, but it has been written to minimally coupled so that it may be used across other microcontrollers. The exception being the setup code, although the tm4c123gh6pm.h header file uses a common naming scheme, allowing it to be swapped out for other tiva microcontrollers. You can find these header files here  (https://github.com/speters/CMSIS/tree/master/Device/TI/TM4C/Include) or use the CMSIS library.
+
+The code is written in and compiled tiva c++ 11. This compiler is specific to tiva microcontrollers and doesn't support all functions of the c++ 11 language. For a reference on what features are supported see. 
+
+All required software is also located within the resources folder of the repository.
+
+1. Install Keil µVision IDE for Cortex and Arm devices (https://www.keil.com/demo/eval/arm.htm)
+2. Install the drivers for the TM4C123GH6PM microcontroller or other relevant drivers.
+3. Install the stellaris ICDI drivers to communicate over usb for debugging. (https://www.ti.com/tool/STELLARIS_ICDI_DRIVERS). An alternative is ULink
+
+### Compiler Configuration
+Compiler Control String may be subject to change depending on your version of keil. Also ensure that your keil supports compilation to C++. To change the compiler configuration go to **Options for target -> C/C++**
+
+```
+-c --cpu Cortex-M4.fp -D__EVAL -g -O0 --apcs=interwork --split_sections --cpp11-I./RTE/_Target_1 -IC:/Users/newuser/AppData/Local Arm/Packs/ARM/CMSIS/5.6.0/CMSIS/Core/Include -IC:/Users/newuser/AppData/Local/Arm/Packs/Keil/TM4C_DFP/1.1.0/Device/Include/TM4C123 -D__UVISION_VERSION="528" -D_RTE_ -DTM4C123GH6PM -o .\Objects\*.o --omf_browse .\Objects\*.crf --depend .\Objects\*.d
+```
+
+![Compiler Configuration](images/C++11CompilerSetup.jpg)
+
+It's recommended to use a lower optimization setting like Level 0 when debugging source code so that the debugger allows you to step over each line that's been written or to avoid unwanted changes by the compiler.
+
+### Building and Running Source Code
+1. If using the Stellaris ICDI driver, go to **Options for Target -> Debug** and change to use Stellaris ICDI in the top right drop down menu.
+
+![Debug Setup](images/DebugSetup.jpg)
+
+2. Build the project (Shortcut - F7)
+3. Start Debugging Session (Shortcut - Ctrl + F5)
+
 ---
 ## Terminal Mode
 Terminal Mode allows you to use a SSH client to send off individual commands to the microcontroller for custom behaviour. Only instructions specified within the instruction.py and Instruction.cpp files collectively may be used. The format for each command is as follows:

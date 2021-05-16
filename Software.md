@@ -13,8 +13,6 @@ The software consists of two main parts, software for the embedded microcontroll
 ## Qt GUI
 ---
 
-
-
 ## Queue
 ---
 The roll of the queue system to store the instructions and data that are received through the UART serial connection and then to feed these instructions into the event loop. It ensures that instructions are reliably captured, executed in order and gives the program the ability communicate with the client serial connection asynchronously.
