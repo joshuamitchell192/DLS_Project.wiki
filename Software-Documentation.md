@@ -15,7 +15,7 @@ The queue system contains two separate queue object instances. The first is the 
 
 The second is the main queue which is directly tied to the event loop such that if an instruction is added to the queue whilst idle, then it will be executed immediately, so instructions may be executed before the next has been loaded into the queue.
 
-Entering instructions into the program or main queue can be controlled using the start program (M00) and end program (M03) instructions. *(All QtPy GUI function use the start and end program instructions.)*
+Entering instructions into the program or main queue can be controlled using the start program (M00) and end program (M03) instructions. *(All GUI functions use the start and end program instructions.)*
 
 The length of both queues by default are set to 300 items with an instruction size of 50 characters. Both values can be updated in the queue header file. This means that at most 300 instructions can be stored on the microcontroller before the queue begins to overwrite itself. The queue uses a fixed amount of memory and cycles back to the start of the queue so instructions can be added indefinitely within it's memory bounds.
 
