@@ -77,7 +77,7 @@ There are 3 state flags that are used to indicate to the GUI what to expect from
 * 0xFF 0xFD - Stationary Sampling
 * 0xFF 0xFC - Calibration
 
-These state flags are formatted to use 16 bits and start with 0xFF to allow differentiation between incoming ADC 12 bit data, thus it is impossible to send values above 0x0FFF.
+These state flags are formatted to use 16 bits and start with 0xFF to allow differentiation between incoming ADC 12 bit data, as it is impossible to send ADC sample values above 0x0FFF.
 
 ### <u>Data Serialization</u>
 All data sent over the serial connection is sent as 8 bits at a time due to the limitations of UART. Thus, each piece of data is serialized into an array of bytes where sample values are 16 bits, and floats like time and position are 32 bits. Once read by the GUI they're then reconstructed into their original data types. 
