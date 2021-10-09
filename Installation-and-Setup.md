@@ -23,9 +23,8 @@ Throughout the development of the project, we used the texas instruments Tiva TM
 * PE3 is the pin where ADC reads in the analog voltage signal and converts it to a digital smaple value. This signal ranges in voltages from 3.3V to 0V, which translates to values between 
 
 ### Stepper Motor
-* (A1, B1) and (A2, B2) connect to the separate bipolar stepper motor coils
+* (A1, B1) and (A2, B2) connect to the separate bipolar stepper motor coils  
 
----
 # Desktop Application GUI
 
 ### <u>Executable</u>
@@ -42,7 +41,16 @@ Throughout the development of the project, we used the texas instruments Tiva TM
    5. pyserial
    6. pycrc
 3. Run the program from the GUI folder with the command:
-<br/>```python app.py```
+<br/>```python app.py```  
+
+### Creating a New Release
+Release builds are created for the user interface using the [PyInstaller](https://www.pyinstaller.org/) library. Pyinstaller uses a spec file to configure the build of the application, including the name of the application and files to bundle together with the build.
+
+The spec file app.spec in the GUI folder contains the requried configuration for creating the release build. By running the following command the build will be created within the dist folder of the current terminal directory. 
+
+<code>pyinstaller (path to GUI folder)/app.spec</code>
+
+After the dist folder is created, move it the desired installation location and optionally create a shortcut to the .exe file.  
 
 # Tiva Microcontroller Source Code
 
@@ -73,16 +81,8 @@ It's recommended to use a lower optimization setting like Level 0 when debugging
 ![Debug Setup](images/DebugSetup.jpg)
 
 2. Build the project (Shortcut - F7)
-3. Start Debugging Session (Shortcut - Ctrl + F5)
+3. Start Debugging Session (Shortcut - Ctrl + F5)  
 
-### Creating a New Release
-Release builds are created for the user interface using pyinstaller. Pyinstaller uses a spec file to configure the build of the application, including the name of the application and files to bundle together with the build.
-
-The spec file app.spec in the GUI folder contains the requried configuration for creating the release build. By running the following command the build will be created within the dist folder of the current terminal directory
-
-<code>pyinstaller (path to GUI folder)/app.spec</code>
-
----
 ## Terminal Mode
 Terminal Mode allows you to use a SSH client to send off individual commands to the microcontroller for custom behaviour. Only instructions specified within the instruction.py and Instruction.cpp files collectively may be used. The format for each command is as follows:
 
